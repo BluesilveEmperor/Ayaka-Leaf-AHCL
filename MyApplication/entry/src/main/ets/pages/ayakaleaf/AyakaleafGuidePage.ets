@@ -154,7 +154,8 @@ export struct AyakaleafGuidePage {
             .constraintSize({ maxWidth: 900 })
             .width('100%')
             .alignItems(VerticalAlign.Top)
-            .padding({ left: 20, right: 20, bottom: 24 })
+            // 底部 112vp：给悬浮页签栏留出净空，滚到底时备选路径不被页签栏盖住。
+            .padding({ left: 20, right: 20, bottom: 112 })
           } else {
             // 窄窗口：单列堆叠，顺序与 T113 及之前一致，零回归。
             Column({ space: 14 }) {
@@ -166,7 +167,8 @@ export struct AyakaleafGuidePage {
               this.AltHints_()
             }
             .width('100%')
-            .padding({ left: 20, right: 20, bottom: 24 })
+            // 底部 112vp：给悬浮页签栏留出净空，滚到底时备选路径不被页签栏盖住。
+            .padding({ left: 20, right: 20, bottom: 112 })
           }
         }
         .width('100%')

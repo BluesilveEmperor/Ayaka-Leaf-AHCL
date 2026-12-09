@@ -276,6 +276,8 @@ export struct AyakaleafCollabJoinPage {
       .padding({ left: 20, right: 20, top: 12, bottom: 8 })
 
       Scroll() {
+        // 内容限宽居中（T114）：宽窗不再横向铺满，与引导页/服务台同款处理。
+        Column() {
         Column({ space: 14 }) {
           // 通道不可用：门面拿不到时提前说明并保持置灰，而不是让每次操作都报错。
           if (!this.channelReady) {
@@ -456,9 +458,14 @@ export struct AyakaleafCollabJoinPage {
               .width('100%')
           }
         }
+        .constraintSize({ maxWidth: 900 })
         .width('100%')
-        .padding({ left: 20, right: 20, bottom: 24 })
+        // 底部 112vp：给悬浮页签栏留出净空，滚到底时末尾组件不被页签栏盖住。
+        .padding({ left: 20, right: 20, bottom: 112 })
         .alignItems(HorizontalAlign.Start)
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Center)
       }
       .layoutWeight(1)
       .width('100%')

@@ -336,7 +336,8 @@ export struct AyakaleafAccountPage {
             .onClick((): void => { this.onSignOut(); })
         }
         .width('100%')
-        .padding({ left: 20, right: 20, bottom: 24 })
+        // 底部 112vp：给悬浮页签栏留出净空，滚到底时末尾组件不被页签栏盖住。
+        .padding({ left: 20, right: 20, bottom: 112 })
       }
       .layoutWeight(1)
       .width('100%')

@@ -105,7 +105,9 @@ export struct SettingsTab {
         }
       }
       .width('100%')
-      .padding({ left: 16, right: 16, bottom: this.bottomSafeHeight + 32 })
+      // 底部 112vp：给悬浮 dock 留出净空（24vp 悬浮边距 + ~50vp 栏体），
+      // 滚到底时「关于」分组不再被 dock 盖住。
+      .padding({ left: 16, right: 16, bottom: this.bottomSafeHeight + 112 })
     }
     .width('100%')
     .height('100%')

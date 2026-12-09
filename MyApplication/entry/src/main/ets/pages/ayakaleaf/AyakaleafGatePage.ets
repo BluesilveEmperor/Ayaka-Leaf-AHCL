@@ -177,7 +177,8 @@ export struct AyakaleafGatePage {
           .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
         }
         .width('100%')
-        .padding({ left: 20, right: 20, bottom: 24 })
+        // 底部 112vp：给悬浮页签栏留出净空，滚到底时末尾卡片不被页签栏盖住。
+        .padding({ left: 20, right: 20, bottom: 112 })
         .constraintSize({ maxWidth: 520 })
       }
       .layoutWeight(1)

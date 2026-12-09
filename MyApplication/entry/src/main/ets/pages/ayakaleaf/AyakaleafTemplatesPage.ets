@@ -397,7 +397,8 @@ export struct AyakaleafTemplatesPage {
         }
         }
         .width('100%')
-        .padding({ left: 16, right: 16, bottom: this.bottomSafeHeight + 24 })
+        // 底部 112vp：给悬浮 dock 留出净空，滚到底时最后一行瓦片不被 dock 盖住。
+        .padding({ left: 16, right: 16, bottom: this.bottomSafeHeight + 112 })
         }
         .width('100%')
         .height('100%')
