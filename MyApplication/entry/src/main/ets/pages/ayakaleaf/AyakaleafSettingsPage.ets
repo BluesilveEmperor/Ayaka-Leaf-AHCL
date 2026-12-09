@@ -220,16 +220,17 @@ export struct AyakaleafSettingsPage {
   build() {
     Column() {
       Row({ space: 8 }) {
-        Text('服务设置')
-          .fontSize(22)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(this.theme.textPrimary ?? '#000000')
-        Blank()
+        // 取消固定在标题左侧（T114 统一）：对齐通用子页头与 HDS 返回惯例；语义仍是丢弃编辑并返回。
         Text('取消')
           .fontSize(14)
           .fontColor(COLOR_TEXT_SECONDARY)
           .padding({ left: 10, right: 10, top: 6, bottom: 6 })
           .onClick((): void => { this.onBack(); })
+        Text('服务设置')
+          .fontSize(22)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(this.theme.textPrimary ?? '#000000')
+        Blank()
       }
       .width('100%')
       .padding({ left: 20, right: 20, top: 12, bottom: 8 })

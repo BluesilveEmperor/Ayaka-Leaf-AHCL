@@ -238,16 +238,17 @@ export struct AyakaleafCollabPage {
     Column() {
       // ---- 标题栏 ----
       Row({ space: 8 }) {
-        Text('远程协作')
-          .fontSize(22)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(this.theme.textPrimary ?? '#000000')
-        Blank()
+        // 返回固定在标题左侧（T114 统一）：对齐通用子页头与 HDS 返回惯例。
         Text('返回')
           .fontSize(14)
           .fontColor(this.theme.textPrimary ?? '#000000')
           .padding({ left: 10, right: 10, top: 6, bottom: 6 })
           .onClick((): void => { this.onBack(); })
+        Text('远程协作')
+          .fontSize(22)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(this.theme.textPrimary ?? '#000000')
+        Blank()
       }
       .width('100%')
       .padding({ left: 20, right: 20, top: 12, bottom: 8 })
