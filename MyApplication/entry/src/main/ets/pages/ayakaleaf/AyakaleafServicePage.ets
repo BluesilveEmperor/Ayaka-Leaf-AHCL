@@ -19,7 +19,7 @@
 import { common, Want } from '@kit.AbilityKit';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import {
-  ThemeColors, AppLogger, LOG_DOMAIN_AYAKALEAF,
+  ThemeColors, AppLogger, LOG_DOMAIN_AYAKALEAF, DeviceProfile, Breakpoint,
   COLOR_SUCCESS, COLOR_WARNING, COLOR_ERROR, COLOR_TEXT_SECONDARY
 } from 'commons';
 import {
@@ -201,6 +201,10 @@ export struct AyakaleafServicePage {
   @State private logText: string = '';
   @State private logBusy: boolean = false;
 
+  /** 宽窗口（LG+）标志（T114）：DESK 态改双栏仪表盘；窄窗口维持单列堆叠。 */
+  @StorageProp('screenWidthVp') @Watch('onDeskWidthChange_') private widthVp: number = 360;
+  @State private deskWide_: boolean = false;
+
   private context_: common.UIAbilityContext = AppStorage.get<common.UIAbilityContext>('uiAbilityContext')!;
   private settings_: AyakaleafSettingsStore | null = null;
   private service_: AyakaleafService | null = null;
@@ -210,6 +214,8 @@ export struct AyakaleafServicePage {
   private account_: OverleafAccountService | null = null;
 
   aboutToAppear(): void {
+    // @StorageProp 初值不触发 @Watch，这里补一次初始判定；后续窗口拉伸由 @Watch 接管。
+    this.onDeskWidthChange_();
     if (!isAyakaleafSupported()) return;
     this.settings_ = new AyakaleafSettingsStore(this.context_);
     this.settings_.load();
@@ -252,6 +258,11 @@ export struct AyakaleafServicePage {
     if (this.service_ !== null) this.service_.discovery().stop();
     if (this.unsubscribe_ !== null) this.unsubscribe_();
     this.unsubscribe_ = null;
+  }
+
+  /** 窗口宽度 → 是否宽窗口（LG+）。断点体系复用 DeviceProfile（600/840vp）。 */
+  private onDeskWidthChange_(): void {
+    this.deskWide_ = DeviceProfile.breakpointOf(this.widthVp) === Breakpoint.LG;
   }
 
   /**
@@ -785,315 +796,44 @@ export struct AyakaleafServicePage {
         })
       } else {
         Column() {
-          // ---- 标题 ----
-          Row() {
-            Text('Ayakaleaf 本地服务')
-              .fontSize(22)
-              .fontWeight(FontWeight.Bold)
-              .fontColor(this.theme.textPrimary ?? '#000000')
-            Blank()
-            // 账户入口常驻：用户随时要能看到「我现在是谁」「换个人用」。
-            if (this.currentUser_ !== null) {
-              Text(this.currentUser_.displayName.length > 0
-                ? this.currentUser_.displayName : this.currentUser_.userName)
-                .fontSize(13)
-                .fontColor(COLOR_TEXT_SECONDARY)
-                .maxLines(1)
-                .textOverflow({ overflow: TextOverflow.Ellipsis })
-                .padding({ left: 8, right: 8, top: 6, bottom: 6 })
-                .onClick((): void => { this.mode = PageMode.ACCOUNT; })
-            }
-          }
-          .width('100%')
-          .padding({ left: 20, right: 20, top: 12, bottom: 8 })
-
+          this.DeskTitle_()
           Scroll() {
-            Column({ space: 14 }) {
-              // ---- 状态卡 ----
-              Column({ space: 8 }) {
-                Row({ space: 8 }) {
-                  Circle({ width: 10, height: 10 })
-                    .fill(stateColor(this.snapshot.state))
-                  Text(stateLabel(this.snapshot.state))
-                    .fontSize(17)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor(stateColor(this.snapshot.state))
-                  Blank()
-                  if (this.busyText.length > 0) {
-                    Text(this.busyText)
-                      .fontSize(12)
-                      .fontColor(COLOR_TEXT_SECONDARY)
-                  }
+            if (this.deskWide_) {
+              // 宽窗口（LG+，T114）：双栏仪表盘——左栏是「状态→主操作→运行详情」的
+              // 纵向主链路，右栏放功能入口瓦片与共享状态；主任务视线不用上下扫整页。
+              Row({ space: 14 }) {
+                Column({ space: 14 }) {
+                  this.StatusCard_()
+                  this.PrimaryActions_()
+                  this.DetailsCard_()
                 }
-                .width('100%')
+                .layoutWeight(5)
 
-                if (this.snapshot.detail.length > 0) {
-                  Text(this.snapshot.detail)
-                    .fontSize(13)
-                    .fontColor(COLOR_TEXT_SECONDARY)
-                    .width('100%')
+                Column({ space: 14 }) {
+                  this.EntryTilesWide_()
+                  this.ShareCard_()
+                  this.DeskNotices_()
+                  this.NextStepHint_()
                 }
-                if (this.endpointHint.length > 0) {
-                  Text(`端点 ${this.endpointHint}`)
-                    .fontSize(12)
-                    .fontColor(COLOR_TEXT_SECONDARY)
-                    .width('100%')
-                }
+                .layoutWeight(7)
               }
-              .alignItems(HorizontalAlign.Start)
               .width('100%')
-              .padding(16)
-              .borderRadius(12)
-              .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
-
-              // ---- 主操作 ----
-              Button(this.primaryLabel())
-                .width('100%')
-                .height(46)
-                .enabled(this.primaryEnabled())
-                .onClick((): void => { this.onPrimary(); })
-
-              // ---- 工作台入口：只在运行中才出现，避免用户点进去看到空白 ----
-              if (this.snapshot.state === AyakaleafState.RUNNING) {
-                Button('打开工作台')
-                  .width('100%')
-                  .height(46)
-                  .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
-                  .fontColor(this.theme.textPrimary ?? '#000000')
-                  .onClick((): void => { this.mode = PageMode.WORKBENCH; })
+              .alignItems(VerticalAlign.Top)
+              .padding({ left: 20, right: 20, bottom: 24 })
+            } else {
+              // 窄窗口：单列堆叠，顺序与 T113 及之前一致，零回归。
+              Column({ space: 14 }) {
+                this.StatusCard_()
+                this.PrimaryActions_()
+                this.EntryButtonsNarrow_()
+                this.DeskNotices_()
+                this.ShareCard_()
+                this.DetailsCard_()
+                this.NextStepHint_()
               }
-
-              // 备份入口不管服务是否运行都给：停着备份反而更干净（不会有一边写一边 tar）。
-              Button(this.archivesCountLabel())
-                .width('100%')
-                .height(46)
-                .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
-                .fontColor(this.theme.textPrimary ?? '#000000')
-                .onClick((): void => { this.mode = PageMode.BACKUP; })
-
-              Button('服务设置')
-                .width('100%')
-                .height(46)
-                .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
-                .fontColor(this.theme.textPrimary ?? '#000000')
-                .onClick((): void => { this.openSettings_(); })
-
-              // 宏包面板（US-D）：精简变体缺宏包时的在线补装入口，服务停着也能查。
-              Button('宏包面板')
-                .width('100%')
-                .height(46)
-                .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
-                .fontColor(this.theme.textPrimary ?? '#000000')
-                .onClick((): void => { this.mode = PageMode.PACKAGES; })
-
-              // 服务栈升级（US11）：检查更新、下载升级与回退的统一入口。
-              Button('服务栈升级')
-                .width('100%')
-                .height(46)
-                .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
-                .fontColor(this.theme.textPrimary ?? '#000000')
-                .onClick((): void => { this.mode = PageMode.UPGRADE; })
-
-              // 远程协作（US15）：虚拟网共享本机工作台 / 队友加入房主的统一入口。
-              Button('远程协作')
-                .width('100%')
-                .height(46)
-                .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
-                .fontColor(this.theme.textPrimary ?? '#000000')
-                .onClick((): void => { this.mode = PageMode.COLLAB; })
-
-              // 仅加入协作（US-K / D28「或用户选择时」）：2in1 用户的可选切换——
-              // 隐藏托管入口，只保留粘贴邀请码 → 加入 → 地址 → 打开工作台。
-              Button('仅加入协作')
-                .width('100%')
-                .height(46)
-                .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
-                .fontColor(this.theme.textPrimary ?? '#000000')
-                .onClick((): void => { this.mode = PageMode.JOIN; })
-
-              if (this.noticeText.length > 0) {
-                Text(this.noticeText)
-                  .fontSize(13)
-                  .fontColor(COLOR_SUCCESS)
-                  .width('100%')
-              }
-              if (this.errorText.length > 0) {
-                Text(this.errorText)
-                  .fontSize(13)
-                  .fontColor(COLOR_ERROR)
-                  .width('100%')
-              }
-
-              // 提权只在没成功时才提示：成功后这是常态，不需要占版面。
-              if (this.adminGrantNote.length > 0 && this.adminGrant !== AdminGrantState.GRANTED) {
-                Text(this.adminGrantNote)
-                  .fontSize(12)
-                  .fontColor(COLOR_TEXT_SECONDARY)
-                  .width('100%')
-              }
-
-              // ---- 共享文件夹状态 ----
-              Column({ space: 6 }) {
-                Text('共享文件夹')
-                  .fontSize(14)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor(this.theme.textPrimary ?? '#000000')
-                Text(this.shareRoot.length > 0 ? this.shareRoot : '未找到公共下载目录（请检查文件访问权限）')
-                  .fontSize(12)
-                  .fontColor(COLOR_TEXT_SECONDARY)
-                  .width('100%')
-                if (this.shareRoot.length > 0) {
-                  Text(this.shareReady ? '读写正常' : `读写异常：${this.shareReason}`)
-                    .fontSize(12)
-                    .fontColor(this.shareReady ? COLOR_SUCCESS : COLOR_WARNING)
-                }
-              }
-              .alignItems(HorizontalAlign.Start)
               .width('100%')
-              .padding(16)
-              .borderRadius(12)
-              .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
-
-              // ---- 运行详情：进程表 + 日志。默认折叠，排障时才展开 ----
-              if (this.snapshot.state !== AyakaleafState.NOT_DEPLOYED
-                && this.snapshot.state !== AyakaleafState.ENGINE_OFFLINE) {
-                Column({ space: 10 }) {
-                  Row({ space: 8 }) {
-                    Text('运行详情')
-                      .fontSize(14)
-                      .fontWeight(FontWeight.Medium)
-                      .fontColor(this.theme.textPrimary ?? '#000000')
-                    if (this.detailBusy) {
-                      LoadingProgress().width(14).height(14).color(this.theme.primary ?? '#007DFF')
-                    }
-                    Blank()
-                    Text(this.detailOpen ? '收起' : '展开')
-                      .fontSize(12)
-                      .fontColor(COLOR_TEXT_SECONDARY)
-                  }
-                  .width('100%')
-                  .onClick((): void => { this.toggleDetail_(); })
-
-                  if (this.detailOpen) {
-                    // 整栈内存合计（US-L）：只在运行态渲染，失联/停止态不出数字。
-                    if (this.metricsVisible_() && this.processes.length > 0) {
-                      Row({ space: 6 }) {
-                        Text('整栈内存合计')
-                          .fontSize(12)
-                          .fontWeight(FontWeight.Medium)
-                          .fontColor(COLOR_TEXT_SECONDARY)
-                        Text(formatMemMb(this.totalStackMemMb_()))
-                          .fontSize(12)
-                          .fontColor(this.theme.textPrimary ?? '#000000')
-                        Blank()
-                        Text('各服务进程常驻内存（RSS）之和')
-                          .fontSize(11)
-                          .fontColor(COLOR_TEXT_SECONDARY)
-                          .maxLines(1)
-                          .textOverflow({ overflow: TextOverflow.Ellipsis })
-                      }
-                      .width('100%')
-                    }
-                    if (this.processes.length === 0) {
-                      Text(this.detailError.length > 0 ? this.detailError : '暂时拿不到进程列表。')
-                        .fontSize(12)
-                        .fontColor(this.detailError.length > 0 ? COLOR_ERROR : COLOR_TEXT_SECONDARY)
-                        .width('100%')
-                    }
-
-                    ForEach(this.processes, (p: AgentProcessInfo): void => {
-                      Row({ space: 10 }) {
-                        Text(p.name)
-                          .fontSize(13)
-                          .fontColor(this.theme.textPrimary ?? '#000000')
-                          .layoutWeight(1)
-                          .maxLines(1)
-                          .textOverflow({ overflow: TextOverflow.Ellipsis })
-                        // 单进程 CPU/内存（US-L）：与合计同一可见性门控。
-                        if (this.metricsVisible_() && p.status === 'running') {
-                          Text(`${(p.cpuPct ?? 0).toFixed(1)}% · ${formatMemMb(p.memMb ?? 0)}`)
-                            .fontSize(11)
-                            .fontColor(COLOR_TEXT_SECONDARY)
-                        }
-                        if (p.uptime > 0) {
-                          Text(formatUptime(p.uptime))
-                            .fontSize(11)
-                            .fontColor(COLOR_TEXT_SECONDARY)
-                        }
-                        if (p.pid > 0) {
-                          Text(`pid ${p.pid}`)
-                            .fontSize(11)
-                            .fontColor(COLOR_TEXT_SECONDARY)
-                        }
-                        Text(processLabel(p.status))
-                          .fontSize(12)
-                          .fontColor(processColor(p.status))
-                      }
-                      .width('100%')
-                      .padding({ top: 4, bottom: 4 })
-                      .onClick((): void => { void this.loadLog_(p.name); })
-                    }, (p: AgentProcessInfo): string => p.name)
-
-                    Row({ space: 12 }) {
-                      Text('刷新')
-                        .fontSize(12)
-                        .fontColor(this.theme.primary ?? '#007DFF')
-                        .onClick((): void => { void this.loadProcesses_(); })
-                      if (this.logName.length > 0) {
-                        Text(this.logBusy ? `正在读取 ${this.logName} 日志…` : `日志：${this.logName}`)
-                          .fontSize(12)
-                          .fontColor(COLOR_TEXT_SECONDARY)
-                          .layoutWeight(1)
-                        Text('关闭日志')
-                          .fontSize(12)
-                          .fontColor(COLOR_TEXT_SECONDARY)
-                          .onClick((): void => {
-                            this.logName = '';
-                            this.logText = '';
-                          })
-                      } else {
-                        Text('点进程名查看日志尾部')
-                          .fontSize(12)
-                          .fontColor(COLOR_TEXT_SECONDARY)
-                          .layoutWeight(1)
-                      }
-                    }
-                    .width('100%')
-
-                    if (this.logName.length > 0 && this.logText.length > 0) {
-                      Scroll() {
-                        Text(this.logText)
-                          .fontSize(11)
-                          .fontFamily('monospace')
-                          .fontColor(this.theme.textPrimary ?? '#000000')
-                          .width('100%')
-                          .textAlign(TextAlign.Start)
-                      }
-                      .width('100%')
-                      .constraintSize({ maxHeight: 200 })
-                      .padding(10)
-                      .borderRadius(8)
-                      .backgroundColor(this.theme.bgInput ?? '#EEEEEE')
-                      .align(Alignment.TopStart)
-                      .scrollBar(BarState.Auto)
-                    }
-                  }
-                }
-                .alignItems(HorizontalAlign.Start)
-                .width('100%')
-                .padding(16)
-                .borderRadius(12)
-                .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
-              }
-
-              // ---- 下一步提示（按状态给出单条可执行建议，不堆清单）----
-              Text(this.nextStepText())
-                .fontSize(12)
-                .fontColor(COLOR_TEXT_SECONDARY)
-                .width('100%')
+              .padding({ left: 20, right: 20, bottom: 24 })
             }
-            .width('100%')
-            .padding({ left: 20, right: 20, bottom: 24 })
           }
           .layoutWeight(1)
           .scrollBar(BarState.Off)
@@ -1105,6 +845,487 @@ export struct AyakaleafServicePage {
     .width('100%')
     .height('100%')
     .padding({ top: this.topSafeHeight })
+  }
+
+  // ==================== DESK 态构建块（T114：宽/窄两分支共用） ====================
+
+  /** 标题行：服务名 + 常驻账户入口。 */
+  @Builder
+  private DeskTitle_() {
+    Row() {
+      Text('Ayakaleaf 本地服务')
+        .fontSize(22)
+        .fontWeight(FontWeight.Bold)
+        .fontColor(this.theme.textPrimary ?? '#000000')
+      Blank()
+      // 账户入口常驻：用户随时要能看到「我现在是谁」「换个人用」。
+      if (this.currentUser_ !== null) {
+        Text(this.currentUser_.displayName.length > 0
+          ? this.currentUser_.displayName : this.currentUser_.userName)
+          .fontSize(13)
+          .fontColor(COLOR_TEXT_SECONDARY)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .padding({ left: 8, right: 8, top: 6, bottom: 6 })
+          .onClick((): void => { this.mode = PageMode.ACCOUNT; })
+      }
+    }
+    .width('100%')
+    .padding({ left: 20, right: 20, top: 12, bottom: 8 })
+  }
+
+  /** 状态卡：状态灯 + 状态文案 + 部署详情与端点提示。 */
+  @Builder
+  private StatusCard_() {
+    Column({ space: 8 }) {
+      Row({ space: 8 }) {
+        Circle({ width: 10, height: 10 })
+          .fill(stateColor(this.snapshot.state))
+        Text(stateLabel(this.snapshot.state))
+          .fontSize(17)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(stateColor(this.snapshot.state))
+        Blank()
+        if (this.busyText.length > 0) {
+          Text(this.busyText)
+            .fontSize(12)
+            .fontColor(COLOR_TEXT_SECONDARY)
+        }
+      }
+      .width('100%')
+
+      if (this.snapshot.detail.length > 0) {
+        Text(this.snapshot.detail)
+          .fontSize(13)
+          .fontColor(COLOR_TEXT_SECONDARY)
+          .width('100%')
+      }
+      if (this.endpointHint.length > 0) {
+        Text(`端点 ${this.endpointHint}`)
+          .fontSize(12)
+          .fontColor(COLOR_TEXT_SECONDARY)
+          .width('100%')
+      }
+    }
+    .alignItems(HorizontalAlign.Start)
+    .width('100%')
+    .padding(16)
+    .borderRadius(12)
+    .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+  }
+
+  /** 主操作：按状态切换的主按钮 + 运行中才出现的「打开工作台」。 */
+  @Builder
+  private PrimaryActions_() {
+    Button(this.primaryLabel())
+      .width('100%')
+      .height(46)
+      .enabled(this.primaryEnabled())
+      .onClick((): void => { this.onPrimary(); })
+
+    // ---- 工作台入口：只在运行中才出现，避免用户点进去看到空白 ----
+    if (this.snapshot.state === AyakaleafState.RUNNING) {
+      Button('打开工作台')
+        .width('100%')
+        .height(46)
+        .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+        .fontColor(this.theme.textPrimary ?? '#000000')
+        .onClick((): void => { this.mode = PageMode.WORKBENCH; })
+    }
+  }
+
+  /**
+   * 宽窗口功能入口瓦片（T114）：六个二级功能一屏铺开，替代全宽按钮长列。
+   * GridRow 位于右栏局部容器内，断点参考系必须取组件自身尺寸
+   * （BreakpointsReference.ComponentSize），否则列数按整窗宽度算，瓦片会被挤扁。
+   * 注意：value 数组长度决定启用断点数，必须给满 3 个阈值（<240 单列 / 240–480 双列 / ≥480 三列）。
+   */
+  @Builder
+  private EntryTilesWide_() {
+    GridRow({
+      columns: { sm: 4, md: 8, lg: 12 },
+      gutter: { x: 12, y: 12 },
+      breakpoints: { reference: BreakpointsReference.ComponentSize, value: ['120vp', '240vp', '480vp'] },
+    }) {
+      GridCol({ span: { sm: 4, md: 4, lg: 4 } }) {
+        Column({ space: 6 }) {
+          Text(this.archivesCountLabel())
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.theme.textPrimary ?? '#000000')
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Text('归档、恢复与迁移')
+            .fontSize(11)
+            .fontColor(COLOR_TEXT_SECONDARY)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+        .alignItems(HorizontalAlign.Start)
+        .width('100%')
+        .padding(14)
+        .borderRadius(12)
+        .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+        .onClick((): void => { this.mode = PageMode.BACKUP; })
+      }
+
+      GridCol({ span: { sm: 4, md: 4, lg: 4 } }) {
+        Column({ space: 6 }) {
+          Text('服务设置')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.theme.textPrimary ?? '#000000')
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Text('站点端口与功能开关')
+            .fontSize(11)
+            .fontColor(COLOR_TEXT_SECONDARY)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+        .alignItems(HorizontalAlign.Start)
+        .width('100%')
+        .padding(14)
+        .borderRadius(12)
+        .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+        .onClick((): void => { this.openSettings_(); })
+      }
+
+      GridCol({ span: { sm: 4, md: 4, lg: 4 } }) {
+        Column({ space: 6 }) {
+          Text('宏包面板')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.theme.textPrimary ?? '#000000')
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Text('在线补装缺失宏包')
+            .fontSize(11)
+            .fontColor(COLOR_TEXT_SECONDARY)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+        .alignItems(HorizontalAlign.Start)
+        .width('100%')
+        .padding(14)
+        .borderRadius(12)
+        .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+        .onClick((): void => { this.mode = PageMode.PACKAGES; })
+      }
+
+      GridCol({ span: { sm: 4, md: 4, lg: 4 } }) {
+        Column({ space: 6 }) {
+          Text('服务栈升级')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.theme.textPrimary ?? '#000000')
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Text('检查更新、升级与回退')
+            .fontSize(11)
+            .fontColor(COLOR_TEXT_SECONDARY)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+        .alignItems(HorizontalAlign.Start)
+        .width('100%')
+        .padding(14)
+        .borderRadius(12)
+        .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+        .onClick((): void => { this.mode = PageMode.UPGRADE; })
+      }
+
+      GridCol({ span: { sm: 4, md: 4, lg: 4 } }) {
+        Column({ space: 6 }) {
+          Text('远程协作')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.theme.textPrimary ?? '#000000')
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Text('虚拟网共享本机工作台')
+            .fontSize(11)
+            .fontColor(COLOR_TEXT_SECONDARY)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+        .alignItems(HorizontalAlign.Start)
+        .width('100%')
+        .padding(14)
+        .borderRadius(12)
+        .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+        .onClick((): void => { this.mode = PageMode.COLLAB; })
+      }
+
+      GridCol({ span: { sm: 4, md: 4, lg: 4 } }) {
+        Column({ space: 6 }) {
+          Text('仅加入协作')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.theme.textPrimary ?? '#000000')
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Text('粘贴邀请码加入房间')
+            .fontSize(11)
+            .fontColor(COLOR_TEXT_SECONDARY)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+        .alignItems(HorizontalAlign.Start)
+        .width('100%')
+        .padding(14)
+        .borderRadius(12)
+        .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+        .onClick((): void => { this.mode = PageMode.JOIN; })
+      }
+    }
+    .width('100%')
+  }
+
+  /** 窄窗口功能入口：六个全宽按钮（与 T113 及之前的单列布局一致）。 */
+  @Builder
+  private EntryButtonsNarrow_() {
+    // 备份入口不管服务是否运行都给：停着备份反而更干净（不会有一边写一边 tar）。
+    Button(this.archivesCountLabel())
+      .width('100%')
+      .height(46)
+      .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+      .fontColor(this.theme.textPrimary ?? '#000000')
+      .onClick((): void => { this.mode = PageMode.BACKUP; })
+
+    Button('服务设置')
+      .width('100%')
+      .height(46)
+      .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+      .fontColor(this.theme.textPrimary ?? '#000000')
+      .onClick((): void => { this.openSettings_(); })
+
+    // 宏包面板（US-D）：精简变体缺宏包时的在线补装入口，服务停着也能查。
+    Button('宏包面板')
+      .width('100%')
+      .height(46)
+      .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+      .fontColor(this.theme.textPrimary ?? '#000000')
+      .onClick((): void => { this.mode = PageMode.PACKAGES; })
+
+    // 服务栈升级（US11）：检查更新、下载升级与回退的统一入口。
+    Button('服务栈升级')
+      .width('100%')
+      .height(46)
+      .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+      .fontColor(this.theme.textPrimary ?? '#000000')
+      .onClick((): void => { this.mode = PageMode.UPGRADE; })
+
+    // 远程协作（US15）：虚拟网共享本机工作台 / 队友加入房主的统一入口。
+    Button('远程协作')
+      .width('100%')
+      .height(46)
+      .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+      .fontColor(this.theme.textPrimary ?? '#000000')
+      .onClick((): void => { this.mode = PageMode.COLLAB; })
+
+    // 仅加入协作（US-K / D28「或用户选择时」）：2in1 用户的可选切换——
+    // 隐藏托管入口，只保留粘贴邀请码 → 加入 → 地址 → 打开工作台。
+    Button('仅加入协作')
+      .width('100%')
+      .height(46)
+      .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+      .fontColor(this.theme.textPrimary ?? '#000000')
+      .onClick((): void => { this.mode = PageMode.JOIN; })
+  }
+
+  /** 提示条：成功/失败说明 + 未完成的提权提示。 */
+  @Builder
+  private DeskNotices_() {
+    if (this.noticeText.length > 0) {
+      Text(this.noticeText)
+        .fontSize(13)
+        .fontColor(COLOR_SUCCESS)
+        .width('100%')
+    }
+    if (this.errorText.length > 0) {
+      Text(this.errorText)
+        .fontSize(13)
+        .fontColor(COLOR_ERROR)
+        .width('100%')
+    }
+
+    // 提权只在没成功时才提示：成功后这是常态，不需要占版面。
+    if (this.adminGrantNote.length > 0 && this.adminGrant !== AdminGrantState.GRANTED) {
+      Text(this.adminGrantNote)
+        .fontSize(12)
+        .fontColor(COLOR_TEXT_SECONDARY)
+        .width('100%')
+    }
+  }
+
+  /** 共享文件夹状态卡。 */
+  @Builder
+  private ShareCard_() {
+    Column({ space: 6 }) {
+      Text('共享文件夹')
+        .fontSize(14)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(this.theme.textPrimary ?? '#000000')
+      Text(this.shareRoot.length > 0 ? this.shareRoot : '未找到公共下载目录（请检查文件访问权限）')
+        .fontSize(12)
+        .fontColor(COLOR_TEXT_SECONDARY)
+        .width('100%')
+      if (this.shareRoot.length > 0) {
+        Text(this.shareReady ? '读写正常' : `读写异常：${this.shareReason}`)
+          .fontSize(12)
+          .fontColor(this.shareReady ? COLOR_SUCCESS : COLOR_WARNING)
+      }
+    }
+    .alignItems(HorizontalAlign.Start)
+    .width('100%')
+    .padding(16)
+    .borderRadius(12)
+    .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+  }
+
+  /** 运行详情卡：进程表 + 日志。默认折叠，排障时才展开。 */
+  @Builder
+  private DetailsCard_() {
+    if (this.snapshot.state !== AyakaleafState.NOT_DEPLOYED
+      && this.snapshot.state !== AyakaleafState.ENGINE_OFFLINE) {
+      Column({ space: 10 }) {
+        Row({ space: 8 }) {
+          Text('运行详情')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.theme.textPrimary ?? '#000000')
+          if (this.detailBusy) {
+            LoadingProgress().width(14).height(14).color(this.theme.primary ?? '#007DFF')
+          }
+          Blank()
+          Text(this.detailOpen ? '收起' : '展开')
+            .fontSize(12)
+            .fontColor(COLOR_TEXT_SECONDARY)
+        }
+        .width('100%')
+        .onClick((): void => { this.toggleDetail_(); })
+
+        if (this.detailOpen) {
+          // 整栈内存合计（US-L）：只在运行态渲染，失联/停止态不出数字。
+          if (this.metricsVisible_() && this.processes.length > 0) {
+            Row({ space: 6 }) {
+              Text('整栈内存合计')
+                .fontSize(12)
+                .fontWeight(FontWeight.Medium)
+                .fontColor(COLOR_TEXT_SECONDARY)
+              Text(formatMemMb(this.totalStackMemMb_()))
+                .fontSize(12)
+                .fontColor(this.theme.textPrimary ?? '#000000')
+              Blank()
+              Text('各服务进程常驻内存（RSS）之和')
+                .fontSize(11)
+                .fontColor(COLOR_TEXT_SECONDARY)
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+            }
+            .width('100%')
+          }
+          if (this.processes.length === 0) {
+            Text(this.detailError.length > 0 ? this.detailError : '暂时拿不到进程列表。')
+              .fontSize(12)
+              .fontColor(this.detailError.length > 0 ? COLOR_ERROR : COLOR_TEXT_SECONDARY)
+              .width('100%')
+          }
+
+          ForEach(this.processes, (p: AgentProcessInfo): void => {
+            Row({ space: 10 }) {
+              Text(p.name)
+                .fontSize(13)
+                .fontColor(this.theme.textPrimary ?? '#000000')
+                .layoutWeight(1)
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+              // 单进程 CPU/内存（US-L）：与合计同一可见性门控。
+              if (this.metricsVisible_() && p.status === 'running') {
+                Text(`${(p.cpuPct ?? 0).toFixed(1)}% · ${formatMemMb(p.memMb ?? 0)}`)
+                  .fontSize(11)
+                  .fontColor(COLOR_TEXT_SECONDARY)
+              }
+              if (p.uptime > 0) {
+                Text(formatUptime(p.uptime))
+                  .fontSize(11)
+                  .fontColor(COLOR_TEXT_SECONDARY)
+              }
+              if (p.pid > 0) {
+                Text(`pid ${p.pid}`)
+                  .fontSize(11)
+                  .fontColor(COLOR_TEXT_SECONDARY)
+              }
+              Text(processLabel(p.status))
+                .fontSize(12)
+                .fontColor(processColor(p.status))
+            }
+            .width('100%')
+            .padding({ top: 4, bottom: 4 })
+            .onClick((): void => { void this.loadLog_(p.name); })
+          }, (p: AgentProcessInfo): string => p.name)
+
+          Row({ space: 12 }) {
+            Text('刷新')
+              .fontSize(12)
+              .fontColor(this.theme.primary ?? '#007DFF')
+              .onClick((): void => { void this.loadProcesses_(); })
+            if (this.logName.length > 0) {
+              Text(this.logBusy ? `正在读取 ${this.logName} 日志…` : `日志：${this.logName}`)
+                .fontSize(12)
+                .fontColor(COLOR_TEXT_SECONDARY)
+                .layoutWeight(1)
+              Text('关闭日志')
+                .fontSize(12)
+                .fontColor(COLOR_TEXT_SECONDARY)
+                .onClick((): void => {
+                  this.logName = '';
+                  this.logText = '';
+                })
+            } else {
+              Text('点进程名查看日志尾部')
+                .fontSize(12)
+                .fontColor(COLOR_TEXT_SECONDARY)
+                .layoutWeight(1)
+            }
+          }
+          .width('100%')
+
+          if (this.logName.length > 0 && this.logText.length > 0) {
+            Scroll() {
+              Text(this.logText)
+                .fontSize(11)
+                .fontFamily('monospace')
+                .fontColor(this.theme.textPrimary ?? '#000000')
+                .width('100%')
+                .textAlign(TextAlign.Start)
+            }
+            .width('100%')
+            .constraintSize({ maxHeight: 200 })
+            .padding(10)
+            .borderRadius(8)
+            .backgroundColor(this.theme.bgInput ?? '#EEEEEE')
+            .align(Alignment.TopStart)
+            .scrollBar(BarState.Auto)
+          }
+        }
+      }
+      .alignItems(HorizontalAlign.Start)
+      .width('100%')
+      .padding(16)
+      .borderRadius(12)
+      .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+    }
+  }
+
+  /** 下一步提示（按状态给出单条可执行建议，不堆清单）。 */
+  @Builder
+  private NextStepHint_() {
+    Text(this.nextStepText())
+      .fontSize(12)
+      .fontColor(COLOR_TEXT_SECONDARY)
+      .width('100%')
   }
 
   private nextStepText(): string {

@@ -14,7 +14,7 @@
  * Ayakaleaf 服务自身的设置（Pro/注册策略/宏包）在服务台页签的
  * AyakaleafSettingsPage 二级页内，不在应用设置里重复。
  */
-import { ThemeColors, ThemeSelection, ImmersiveLightPreferences, AppIconName } from 'commons';
+import { ThemeColors, ThemeSelection, ImmersiveLightPreferences, AppIconName, DeviceProfile, Breakpoint } from 'commons';
 import { ImmersiveLightSettings } from '../../components/ImmersiveLightSettings';
 import { immersiveLightCapabilities, immersiveLightStatus } from '../../components/ImmersiveLightRuntime';
 import { ThemeSettings } from '../../components/ThemeSettings';
@@ -40,9 +40,21 @@ export struct SettingsTab {
   onImmersiveLightChange: (preferences: ImmersiveLightPreferences) => void = (): void => {};
   /** 启动更新检查发现新版本时给「软件更新」行一个可见标记。 */
   @Prop updateDot: boolean = false;
+  /** 宽窗口（LG+）标志（T114）：设置分组改双栏，避免全宽分组被拉成超长条。 */
+  @StorageProp('screenWidthVp') @Watch('onWidthVpChange_') private widthVp: number = 360;
+  @State private isWide_: boolean = false;
   /** 精美/轻柔手动档位需要设备确认 IMMERSIVE 材质；能力进程内缓存，实例化时取一次。 */
   private readonly hasManualPresets_: boolean =
     immersiveLightCapabilities().floatingSupported && immersiveLightCapabilities().immersiveSupported;
+
+  aboutToAppear(): void {
+    this.onWidthVpChange_();
+  }
+
+  /** 窗口宽度 → 是否宽窗口（LG+）。@StorageProp 初值不触发 @Watch，aboutToAppear 补一次。 */
+  private onWidthVpChange_(): void {
+    this.isWide_ = DeviceProfile.breakpointOf(this.widthVp) === Breakpoint.LG;
+  }
 
   build() {
     Scroll() {
@@ -54,28 +66,43 @@ export struct SettingsTab {
           .width('100%')
           .padding({ top: this.topSafeHeight + 12, bottom: 4 })
 
-        SettingsGroup({
-          title: '外观与光感', theme: this.theme,
-          content: (): void => { this.AppearanceContent_(); },
-        })
-        SettingsGroup({
-          title: '通用', theme: this.theme,
-          content: (): void => { this.GeneralContent_(); },
-        })
-        SettingsGroup({
-          title: '关于', theme: this.theme,
-          content: (): void => { this.AboutContent_(); },
-        })
-        if (ProductBuildProfile.developerDiagnostics) {
-          SettingsGroup({
-            title: '开发者', theme: this.theme,
-            content: (): void => { this.DeveloperContent_(); },
+        if (this.isWide_) {
+          // 宽窗口（LG+，T114）：双栏分组——左栏外观与关于，右栏通用与开发者，
+          // 列宽各半、顶端对齐，桌面窗口不再出现一整条超宽分组。
+          Row({ space: 16 }) {
+            Column({ space: 16 }) {
+              this.AppearanceGroup_()
+              this.AboutGroup_()
+            }
+            .layoutWeight(1)
+
+            Column({ space: 16 }) {
+              this.GeneralGroup_()
+              if (ProductBuildProfile.developerDiagnostics) {
+                this.DeveloperGroup_()
+              }
+              SettingsHint({
+                text: 'Ayakaleaf 服务端设置（Pro、注册策略、宏包）位于「服务台」页签内。',
+                theme: this.theme,
+              })
+            }
+            .layoutWeight(1)
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Top)
+        } else {
+          // 窄窗口：与原版一致的单列堆叠，零回归。
+          this.AppearanceGroup_()
+          this.GeneralGroup_()
+          this.AboutGroup_()
+          if (ProductBuildProfile.developerDiagnostics) {
+            this.DeveloperGroup_()
+          }
+          SettingsHint({
+            text: 'Ayakaleaf 服务端设置（Pro、注册策略、宏包）位于「服务台」页签内。',
+            theme: this.theme,
           })
         }
-        SettingsHint({
-          text: 'Ayakaleaf 服务端设置（Pro、注册策略、宏包）位于「服务台」页签内。',
-          theme: this.theme,
-        })
       }
       .width('100%')
       .padding({ left: 16, right: 16, bottom: this.bottomSafeHeight + 32 })
@@ -85,6 +112,40 @@ export struct SettingsTab {
     .backgroundColor(this.theme.bgPrimary)
     .scrollBar(BarState.Auto)
     .align(Alignment.Top)
+  }
+
+  /** ---- 分组包装（T114）：宽/窄两分支共用同一份 SettingsGroup 配置 ---- */
+
+  @Builder
+  private AppearanceGroup_() {
+    SettingsGroup({
+      title: '外观与光感', theme: this.theme,
+      content: (): void => { this.AppearanceContent_(); },
+    })
+  }
+
+  @Builder
+  private GeneralGroup_() {
+    SettingsGroup({
+      title: '通用', theme: this.theme,
+      content: (): void => { this.GeneralContent_(); },
+    })
+  }
+
+  @Builder
+  private AboutGroup_() {
+    SettingsGroup({
+      title: '关于', theme: this.theme,
+      content: (): void => { this.AboutContent_(); },
+    })
+  }
+
+  @Builder
+  private DeveloperGroup_() {
+    SettingsGroup({
+      title: '开发者', theme: this.theme,
+      content: (): void => { this.DeveloperContent_(); },
+    })
   }
 
   /** 主题与沉浸光感：保存/预览事务全部回调给宿主 Index。 */

@@ -319,54 +319,81 @@ export struct AyakaleafTemplatesPage {
               .width('100%')
           }
 
-          ForEach(this.cards, (card: TemplateCardData): void => {
-            Column({ space: 8 }) {
-              Row({ space: 8 }) {
-                Text(card.bundle.name)
-                  .fontSize(16)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor(this.theme.textPrimary ?? '#000000')
-                  .layoutWeight(1)
-                Text(categoryLabel(card.bundle.category))
-                  .fontSize(11)
-                  .fontColor(COLOR_TEXT_SECONDARY)
-                  .padding({ left: 8, right: 8, top: 3, bottom: 3 })
-                  .borderRadius(6)
-                  .backgroundColor(this.theme.bgInput ?? '#EEEEEE')
-              }
-              .width('100%')
-
-              Text(card.bundle.description)
-                .fontSize(12)
-                .lineHeight(19)
-                .fontColor(COLOR_TEXT_SECONDARY)
-                .width('100%')
-
-              Text(`${card.bundle.engine} · v${card.bundle.version} · 入口 ${card.bundle.entry}`)
-                .fontSize(11)
-                .fontColor(COLOR_TEXT_SECONDARY)
-                .width('100%')
-
-              if (!card.verified) {
-                Text(card.verifyNote.length > 0 ? card.verifyNote : '模板资源校验失败，请重装应用')
-                  .fontSize(12)
-                  .fontColor(COLOR_WARNING)
+          // 模板瓦片网格（T114）：SM 单列 / MD 双列 / LG 三列，替代全宽卡片堆叠——
+          // 断点阈值与 DeviceProfile（600/840vp）对齐；页面占满窗口宽度，参考系用默认窗口尺寸。
+          // 注意：value 数组长度决定启用断点数，必须给满 3 个阈值，lg 档才会生效。
+          GridRow({
+            columns: { sm: 4, md: 8, lg: 12 },
+            gutter: { x: 12, y: 12 },
+            breakpoints: { value: ['320vp', '600vp', '840vp'] },
+          }) {
+            ForEach(this.cards, (card: TemplateCardData): void => {
+              GridCol({ span: { sm: 4, md: 4, lg: 4 } }) {
+                Column({ space: 8 }) {
+                  Row({ space: 8 }) {
+                    Text(card.bundle.name)
+                      .fontSize(15)
+                      .fontWeight(FontWeight.Medium)
+                      .fontColor(this.theme.textPrimary ?? '#000000')
+                      .layoutWeight(1)
+                      .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    Text(categoryLabel(card.bundle.category))
+                      .fontSize(11)
+                      .fontColor(COLOR_TEXT_SECONDARY)
+                      .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+                      .borderRadius(6)
+                      .backgroundColor(this.theme.bgInput ?? '#EEEEEE')
+                  }
                   .width('100%')
-              }
 
-              Button(this.creatingId === card.bundle.id ? '创建中…'
-                : (card.verified ? '一键新建' : '暂不可用'))
+                  Text(card.bundle.description)
+                    .fontSize(12)
+                    .lineHeight(19)
+                    .fontColor(COLOR_TEXT_SECONDARY)
+                    .width('100%')
+                    .maxLines(2)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+
+                  Text(`${card.bundle.engine} · v${card.bundle.version} · 入口 ${card.bundle.entry}`)
+                    .fontSize(11)
+                    .fontColor(COLOR_TEXT_SECONDARY)
+                    .width('100%')
+                    .maxLines(1)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+
+                  if (!card.verified) {
+                    Text(card.verifyNote.length > 0 ? card.verifyNote : '模板资源校验失败，请重装应用')
+                      .fontSize(12)
+                      .fontColor(COLOR_WARNING)
+                      .width('100%')
+                      .maxLines(2)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  }
+
+                  // Blank 吃掉同行等高拉伸出来的剩余高度，把按钮钉在瓦片底部。
+                  Blank()
+
+                  Button(this.creatingId === card.bundle.id ? '创建中…'
+                    : (card.verified ? '一键新建' : '暂不可用'))
+                    .width('100%')
+                    .height(40)
+                    .enabled(card.verified && this.creatingId.length === 0)
+                    .onClick((): void => { void this.createOne_(card); })
+                }
+                .alignItems(HorizontalAlign.Start)
                 .width('100%')
-                .height(40)
-                .enabled(card.verified && this.creatingId.length === 0)
-                .onClick((): void => { void this.createOne_(card); })
-            }
-            .alignItems(HorizontalAlign.Start)
-            .width('100%')
-            .padding(16)
-            .borderRadius(12)
-            .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
-          }, (card: TemplateCardData): string => card.bundle.id)
+                // 等高钉底：不能在 Scroll 链里用 height('100%')（循环测量会让 Blank 膨胀到
+                // 整个视口、卡片被拉满全屏）；用 minHeight 给定有界高度，Blank 安全填底。
+                .constraintSize({ minHeight: 210 })
+                .padding(16)
+                .borderRadius(12)
+                .backgroundColor(this.theme.bgCard ?? '#F5F5F5')
+              }
+            }, (card: TemplateCardData): string => card.bundle.id)
+          }
+          .width('100%')
+          .alignItems(ItemAlign.Stretch)
         }
         }
         .width('100%')
