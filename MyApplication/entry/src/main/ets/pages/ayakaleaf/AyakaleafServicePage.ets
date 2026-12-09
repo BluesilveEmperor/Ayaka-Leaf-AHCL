@@ -201,7 +201,7 @@ export struct AyakaleafServicePage {
   @State private logText: string = '';
   @State private logBusy: boolean = false;
 
-  /** 宽窗口（LG+）标志（T114）：DESK 态改双栏仪表盘；窄窗口维持单列堆叠。 */
+  /** 宽窗口（LG+）标志（T114）：DESK 态双栏仪表盘、GUIDE 引导页双栏；窄窗口维持单列堆叠。 */
   @StorageProp('screenWidthVp') @Watch('onDeskWidthChange_') private widthVp: number = 360;
   @State private deskWide_: boolean = false;
 
@@ -770,6 +770,7 @@ export struct AyakaleafServicePage {
         AyakaleafGuidePage({
           theme: this.theme,
           topSafeHeight: 0,
+          wide: this.deskWide_,
           probeOk: this.shareReady,
           probeReason: this.shareReason,
           shareRoot: this.shareRoot,
@@ -798,42 +799,48 @@ export struct AyakaleafServicePage {
         Column() {
           this.DeskTitle_()
           Scroll() {
-            if (this.deskWide_) {
-              // 宽窗口（LG+，T114）：双栏仪表盘——左栏是「状态→主操作→运行详情」的
-              // 纵向主链路，右栏放功能入口瓦片与共享状态；主任务视线不用上下扫整页。
-              Row({ space: 14 }) {
+            Column() {
+              if (this.deskWide_) {
+                // 宽窗口（LG+，T114）：双栏仪表盘——左栏是「状态→主操作→运行详情」的
+                // 纵向主链路，右栏放功能入口瓦片与共享状态；主任务视线不用上下扫整页。
+                // 内容整体限宽居中（900vp）：全屏 1642vp 下不再横向铺满，消除「平板拉伸」观感。
+                Row({ space: 14 }) {
+                  Column({ space: 14 }) {
+                    this.StatusCard_()
+                    this.PrimaryActions_()
+                    this.DetailsCard_()
+                  }
+                  .layoutWeight(5)
+
+                  Column({ space: 14 }) {
+                    this.EntryTilesWide_()
+                    this.ShareCard_()
+                    this.DeskNotices_()
+                    this.NextStepHint_()
+                  }
+                  .layoutWeight(7)
+                }
+                .constraintSize({ maxWidth: 900 })
+                .width('100%')
+                .alignItems(VerticalAlign.Top)
+                .padding({ left: 20, right: 20, bottom: 24 })
+              } else {
+                // 窄窗口：单列堆叠，顺序与 T113 及之前一致，零回归。
                 Column({ space: 14 }) {
                   this.StatusCard_()
                   this.PrimaryActions_()
-                  this.DetailsCard_()
-                }
-                .layoutWeight(5)
-
-                Column({ space: 14 }) {
-                  this.EntryTilesWide_()
-                  this.ShareCard_()
+                  this.EntryButtonsNarrow_()
                   this.DeskNotices_()
+                  this.ShareCard_()
+                  this.DetailsCard_()
                   this.NextStepHint_()
                 }
-                .layoutWeight(7)
+                .width('100%')
+                .padding({ left: 20, right: 20, bottom: 24 })
               }
-              .width('100%')
-              .alignItems(VerticalAlign.Top)
-              .padding({ left: 20, right: 20, bottom: 24 })
-            } else {
-              // 窄窗口：单列堆叠，顺序与 T113 及之前一致，零回归。
-              Column({ space: 14 }) {
-                this.StatusCard_()
-                this.PrimaryActions_()
-                this.EntryButtonsNarrow_()
-                this.DeskNotices_()
-                this.ShareCard_()
-                this.DetailsCard_()
-                this.NextStepHint_()
-              }
-              .width('100%')
-              .padding({ left: 20, right: 20, bottom: 24 })
             }
+            .width('100%')
+            .alignItems(HorizontalAlign.Center)
           }
           .layoutWeight(1)
           .scrollBar(BarState.Off)
