@@ -1,0 +1,16 @@
+{
+  "$comment": [
+    "gate0-evidence.lock — AHCL 重生成（T079 按删减后状态）",
+    "",
+    "AMCL 的 Gate 0 真机证据清单用于授权 native 构建选项（*_VERIFIED 系列）。",
+    "MC native 构建链（CMake/窗口与音频绑定库）已随 US0 移除，受管构建选项不复存在。",
+    "AHCL 为纯 ArkTS 应用，当前没有任何 native 构建选项需要真机证据授权。",
+    "",
+    "本文件保留为空清单（schemaVersion 1 语义不变）：未来重新引入 native 构建能力",
+    "时，按原字段语义（approved/evidenceId/evidenceDocument/evidenceSha256/",
+    "deviceMatrix/sdkVersion/approvedBy/approvedOn/independentReviewer）逐条登记。"
+  ],
+  "schemaVersion": 1,
+  "capabilities": {},
+  "publicSnapshotNote": "Regenerated empty after MC native build chain removal (US0/T079)."
+}

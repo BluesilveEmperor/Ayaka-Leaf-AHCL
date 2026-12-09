@@ -1,0 +1,87 @@
+{
+  "apiType": "stageMode",
+  "buildOption": {
+    "resOptions": {
+      "copyCodeResource": {
+        "enable": false
+      }
+    }
+  },
+  "buildOptionSet": [
+    {
+      "name": "debug"
+    },
+    {
+      "name": "release",
+      "arkOptions": {
+        "obfuscation": {
+          "ruleOptions": {
+            "enable": true,
+            "files": [
+              "./obfuscation-rules.txt"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "targets": [
+    {
+      "name": "default",
+      "config": {
+        "deviceType": [
+          "phone",
+          "tablet",
+          "2in1"
+        ]
+      },
+      "source": {}
+    },
+    {
+      "name": "ohosTest",
+      "config": {}
+    },
+    {
+      "name": "store",
+      "config": {
+        "deviceType": [
+          "phone",
+          "tablet",
+          "2in1"
+        ]
+      },
+      "source": {
+        "sourceRoots": [
+          "./src/store"
+        ]
+      }
+    },
+    {
+      "name": "sideload",
+      "config": {
+        "deviceType": [
+          "phone",
+          "tablet",
+          "2in1"
+        ]
+      },
+      "source": {
+        "sourceRoots": [
+          "./src/sideload"
+        ]
+      }
+    },
+    {
+      "name": "desktop",
+      "config": {
+        "deviceType": [
+          "2in1"
+        ]
+      },
+      "source": {
+        "sourceRoots": [
+          "./src/desktop"
+        ]
+      }
+    }]
+}

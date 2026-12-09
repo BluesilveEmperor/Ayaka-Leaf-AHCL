@@ -1,0 +1,39 @@
+{
+  "versionCode": 2000000,
+  "versionName": "2.0.0",
+  "tag": "v2.0.0",
+  "url": "https://github.com/BluesilveEmperor/Ayaka-Leaf-AHCL/releases/tag/v2.0.0",
+  "notes": "2.0.0\n- 转型为「AyakaOverleaf」：从 Minecraft 启动器（AMCL）转型为连接自托管 Overleaf 兼容（Ayakaleaf）LaTeX 服务的鸿蒙客户端，工作流对齐 Plain Craft Launcher 2\n- 破坏性变更：Minecraft 启动能力整体移除（MC 模块、Java 运行时与 native 图形/输入栈）；从 AMCL 1.x 覆盖升级后不再能启动游戏，设备上已有的游戏数据不受影响\n- 首页重构为「服务台 / 工作台 / 项目与模板 / 设置」四页签；应用更新起独立版本线（ahcl feed），AMCL 1.x 旧线保持冻结、互不推送",
+  "mandatory": false,
+  "schema": 1,
+  "date": "2026-12-07",
+  "prerelease": false,
+  "changelogUrl": "https://github.com/BluesilveEmperor/Ayaka-Leaf-AHCL/releases/tag/v2.0.0",
+  "notesEntries": [
+    {
+      "type": "highlight",
+      "text": "应用转型为「AyakaOverleaf」（AHCL）：连接自托管 Overleaf 兼容（Ayakaleaf）LaTeX 服务的第三方开源鸿蒙客户端，界面与工作流对齐 Plain Craft Launcher 2。"
+    },
+    {
+      "type": "notice",
+      "text": "破坏性变更：Minecraft 启动能力整体移除，包括 MC 模块、Java 运行时与 native 图形/输入栈。从 AMCL 1.x 覆盖升级（沿用原包名与签名）后不再能启动游戏；升级不会删除设备上已有的游戏数据。"
+    },
+    {
+      "type": "added",
+      "text": "首页重构为「服务台 / 工作台 / 项目与模板 / 设置」四页签信息架构。"
+    },
+    {
+      "type": "added",
+      "text": "应用更新起独立版本线：2.0.0 起新版本号序列，feed 迁移至 ahcl/ 路径；AMCL 1.x 旧版本线保持冻结，与新线互不推送。"
+    },
+    {
+      "type": "improved",
+      "text": "品牌与图标全面更新为 Ayakaleaf 视觉（冰蓝叶形标识）。"
+    },
+    {
+      "type": "refactored",
+      "text": "构建体系清理：移除 MC 构建脚本与钩子，锁文件与依赖输入按解耦后状态重生成。"
+    }
+  ],
+  "updateChannel": "stable"
+}

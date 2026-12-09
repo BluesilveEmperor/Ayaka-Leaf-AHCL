@@ -1,0 +1,99 @@
+{
+  "module": {
+    "name": "entry",
+    "type": "entry",
+    "description": "$string:module_desc",
+    "mainElement": "EntryAbility",
+    "deviceTypes": [
+      "phone",
+      "tablet",
+      "2in1"
+    ],
+    "deliveryWithInstall": true,
+    "installationFree": false,
+    // ⚰️ API26 formal desktop 开工时移除了 `easyGo: $profile:easy_go`：其
+    // `multiModalInputOptions.mouse2TouchEventMode` 在 API24/API26 已知设备上均零作用，
+    // 且官方 API26 Release SDK 的 easy_go schema 仍只接受 displayModeOptions；保留会让
+    // desktop@PreBuild 在 schema 校验阶段失败。
+    "pages": "$profile:main_pages",
+    "abilities": [
+      {
+        "name": "EntryAbility",
+        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        "description": "$string:EntryAbility_desc",
+        "icon": "$media:layered_image",
+        "label": "$string:EntryAbility_label",
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background",
+        // 冷启动只展示主题纯背景；品牌界面由首个 ArkUI 页面实时绘制。
+        "startWindow": "$profile:start_window",
+        "exported": true,
+        "orientation": "unspecified",
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "ohos.want.action.home"
+            ]
+          }
+        ]
+      }
+    ],
+    "requestPermissions": [
+      {
+        "name": "ohos.permission.INTERNET"
+      },
+      {
+        // 网络诊断：读取默认网络是否可用 + 承载类型（WiFi/蜂窝/以太网）。
+        // 普通权限（normal），无需用户弹窗授权。用于「网络环境检测」区分
+        // 「设备无网」与「能上网但连不上下载服务器」。
+        "name": "ohos.permission.GET_NETWORK_INFO"
+      },
+      {
+        // UI 触觉反馈（HapticUtil.hapticTap → @ohos.vibrator）。
+        // 第三方应用可用，无需用户弹窗授权（system_grant）。
+        "name": "ohos.permission.VIBRATE"
+      },
+      {
+        // 本地文件夹双向同步（US-F）：读写用户「文档」目录。
+        // normal 级 user_grant（API 11+，2in1 生效）：绑定本地文件夹时运行时弹窗，
+        // 拒绝则绑定失败并提示；被撤销时绑定转 ERROR 态，绝不静默跳过。
+        "name": "ohos.permission.READ_WRITE_DOCUMENTS_DIRECTORY",
+        "reason": "$string:folder_sync_permission_reason",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility"
+          ],
+          "when": "inuse"
+        }
+      },
+      {
+        // 本地文件夹双向同步（US-F）：读写用户「下载」目录（同上，另一档用户目录）。
+        "name": "ohos.permission.READ_WRITE_DOWNLOAD_DIRECTORY",
+        "reason": "$string:folder_sync_permission_reason",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility"
+          ],
+          "when": "inuse"
+        }
+      }
+    ],
+    "extensionAbilities": [
+      {
+        "name": "EntryBackupAbility",
+        "srcEntry": "./ets/entrybackupability/EntryBackupAbility.ets",
+        "type": "backup",
+        "exported": false,
+        "metadata": [
+          {
+            "name": "ohos.extension.backup",
+            "resource": "$profile:backup_config"
+          }
+        ],
+      }
+    ]
+  }
+}

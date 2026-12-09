@@ -1,0 +1,14 @@
+AMCL MyApplication
+Copyright (C) 2026 BluesilveEmperor (Ayaka-Leaf-AHCL Project)
+
+The original source code in this directory is licensed under the GNU
+General Public License, version 3 only. See LICENSE for the complete terms.
+
+This notice does not change the license of third-party files. Any bundled
+third-party material (for example the Mozilla-derived CA bundle at
+entry/src/main/resources/rawfile/cacert.pem, licensed under the Mozilla
+Public License 2.0) retains its own copyright notice and license.
+
+Build-time dependencies are locked in oh-package-lock.json5 and
+DEPENDENCY_INPUTS.json; each component keeps the license declared by its
+upstream repository.

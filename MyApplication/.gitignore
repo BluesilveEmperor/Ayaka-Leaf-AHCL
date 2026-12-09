@@ -1,0 +1,43 @@
+# 本公开快照的本地产物和依赖副本
+/build-profile.json5
+/local.properties
+/.hvigor/
+/.idea/
+/.vscode/
+/.kiro/
+/.claude/
+/.cursor/
+/.codegenie/
+/.appanalyzer/
+/.logs/
+/node_modules/
+/oh_modules/
+**/oh_modules/
+/.secrets/
+**/BuildProfile.ets
+**/build/
+**/.cxx/
+**/__pycache__/
+
+# 开发、构建、审计和实验产物不得平铺在项目目录
+/.tmp/
+/.tmp-*/
+/tmp_*/
+/.codex-gate0/
+/diagnostics/
+/validation-packages/
+/semantic-review/
+/artifacts/
+*.log
+*.obj
+*.p12
+*.p7b
+*.jks
+*.keystore
+*.key
+*.cer
+*.csr
+
+# 本地 HAP 和其他可再生输出
+*.hap
+*.app

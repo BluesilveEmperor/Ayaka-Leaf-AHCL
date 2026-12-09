@@ -1,0 +1,45 @@
+许可与致谢
+
+本页为 AHCL（AyakaOverleaf）的本地许可与致谢说明，随应用打包、
+离线可读；本页不加载任何网页或脚本。
+
+一、项目许可
+
+本应用自有源代码（含各 HAR 模块、entry 应用层，以及随包的 Ayakaleaf 部署
+脚本、主机代理与编辑器联动脚本）以 GNU General Public License version 3
+only（GPL-3.0-only）分发。许可正文见公开仓库 MyApplication/LICENSE，
+第三方边界说明见 MyApplication/NOTICE；仓库地址：
+https://github.com/BluesilveEmperor/Ayaka-Leaf-AHCL
+
+二、随包第三方内容
+
+本应用随安装包分发的第三方内容仅包括下表一项：
+
+| 内容 | 位置 | 用途 | 许可 | 来源
+
+| cacert.pem（CA 根证书集合） | entry/src/main/resources/rawfile/cacert.pem | HTTPS 证书校验 | MPL-2.0 | Mozilla NSS 根证书库（certdata.txt），经 curl.se CA 提取页（https://curl.se/docs/caextract.html）打包；本项目未修改其内容
+
+除上表外，本应用不再随包分发任何第三方二进制、源码或其许可正文副本；
+公开源码仓 third-party-notices/manifest.json（随 HAP 外分发）的附件清单
+为空。应用图标及应用内美术资源均为本项目自制，不含第三方商标素材。
+
+三、构建依赖
+
+HarmonyOS 构建依赖（ohpm HAR 组件）以锁定清单分发，见公开仓库
+MyApplication/oh-package-lock.json5 与 MyApplication/DEPENDENCY_INPUTS.json；
+各组件的许可与上游地址由 ohpm 仓库元数据及其上游仓库给出。
+
+四、商标与品牌
+
+「Overleaf」为 Digital Science 的商标；本应用与 Overleaf（Digital Science）
+及各 Ayakaleaf 服务运营方均无关联、未获授权或认可。AHCL 不分发 Overleaf
+服务端本体；你的文档与服务数据由所连接的服务自行存储与管理。
+
+五、历史版本说明
+
+AHCL 自 2.0 起为独立版本线。本项目早期 1.x 版本所使用的第三方资源与其
+许可说明不适用于当前版本，历史文本见公开仓库的版本控制历史。
+
+六、联系方式
+
+GitHub Issues：https://github.com/BluesilveEmperor/Ayaka-Leaf-AHCL/issues

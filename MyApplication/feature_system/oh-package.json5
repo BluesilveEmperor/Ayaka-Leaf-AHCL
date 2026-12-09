@@ -1,0 +1,11 @@
+{
+  "name": "feature_system",
+  "version": "1.0.0",
+  "description": "AHCL 系统/平台域（system）：震动、存储探针、相册保存、偏好设置。依赖 commons；native 经 SystemNativeBridge 注入解耦。",
+  "main": "Index.ets",
+  "author": "BluesilveEmperor",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "commons": "file:../commons"
+  }
+}

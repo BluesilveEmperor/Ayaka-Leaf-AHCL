@@ -1,0 +1,98 @@
+{
+  "versionCode": 1000911,
+  "versionName": "1.0.8-pre2",
+  "tag": "v1.0.8-pre2",
+  "url": "https://github.com/LZZLHY/amcl/releases/tag/v1.0.8-pre2",
+  "notes": "1.0.8-pre2\n- 新增游戏前台常亮，默认开启\n- 修复电脑端分辨率按钮遮挡游戏界面（#42）\n- 预览版可能出现异常，不承诺稳定性",
+  "mandatory": false,
+  "schema": 1,
+  "date": "2026-11-19",
+  "prerelease": true,
+  "changelogUrl": "https://amcl.lovedhy.cn/changelog/v1.0.8-pre2",
+  "notesEntries": [
+    {
+      "type": "added",
+      "text": "游戏前台常亮。 默认开启，可在「设置 → 游戏与性能」关闭，修改后在下次启动游戏时生效。"
+    },
+    {
+      "type": "fixed",
+      "text": "电脑端分辨率按钮遮挡游戏界面。 移除电脑键鼠和触屏模式的局内分辨率入口。分辨率可在启动器的全局设置或版本详情调整，下次启动游戏时生效。(#42)"
+    },
+    {
+      "type": "notice",
+      "text": "这是用于提前体验和反馈的预览版，可能出现异常，不承诺稳定性。"
+    }
+  ],
+  "updateChannel": "preview",
+  "publicationId": "d96f021117db35467acfa47601bcec012fb8d64cbae411441c3fedb8d2015526",
+  "sizeBytes": 123008032,
+  "delivery": {
+    "schema": 1,
+    "protocol": 2,
+    "ready": true,
+    "publicationReady": false,
+    "assets": [
+      {
+        "tag": "v1.0.8-pre2",
+        "versionCode": 1000911,
+        "versionName": "1.0.8-pre2",
+        "product": "sideload",
+        "name": "amcl-v1.0.8-pre2-sideload-unsigned.hap",
+        "sha256": "04cef954a07810830355ec6e75ae1f82b8e43b92994c14180b162fbdb2811177",
+        "sizeBytes": 123008032,
+        "url": "https://github.com/LZZLHY/amcl/releases/download/v1.0.8-pre2/amcl-v1.0.8-pre2-sideload-unsigned.hap",
+        "legacyUniversal": false,
+        "githubAssetId": 770582032,
+        "audit": {
+          "bundleName": "com.amcl.launcher",
+          "versionCode": 1000911,
+          "versionName": "1.0.8-pre2",
+          "product": "sideload",
+          "packagedProduct": "sideload",
+          "sourceRevision": "da25a1c48592c59e7240b262521a7ca17713d83a",
+          "auditLevel": "package-profile",
+          "minApi": 20,
+          "targetApi": 23,
+          "abi": "arm64-v8a",
+          "deviceTypes": [
+            "phone",
+            "tablet",
+            "2in1"
+          ],
+          "runtimeHostProtocols": [
+            1,
+            2
+          ],
+          "runtimePlanProtocol": 2,
+          "runtimeCatalogProtocol": 2,
+          "runtimeRequiredCapabilities": [
+            "zipfs-transaction-v1"
+          ],
+          "runtimeRequiredMajors": [
+            8,
+            17,
+            21,
+            25
+          ]
+        },
+        "runtimeHostProtocols": [
+          1,
+          2
+        ],
+        "runtimePlanProtocol": 2,
+        "sourceRevision": "da25a1c48592c59e7240b262521a7ca17713d83a",
+        "runtimeRequiredCapabilities": [
+          "zipfs-transaction-v1"
+        ],
+        "runtimeRequiredMajors": [
+          8,
+          17,
+          21,
+          25
+        ],
+        "mirrors": [],
+        "websiteUrl": "https://amcl.lovedhy.cn/api/packages/files/04cef954a07810830355ec6e75ae1f82b8e43b92994c14180b162fbdb2811177/amcl-v1.0.8-pre2-sideload-unsigned.hap"
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "sourceCommit": "40dc6b9afe189d54036821857df8fd3d307e8c09",
+  "sourceBranch": "transform/pcl-parity",
+  "sourceDirty": true,
+  "note": "Regenerated placeholder during the AHCL transform (US0/T079, version line moved in T080): the AMCL MC build chain was removed and the app moved to the independent ahcl/ feed line (2.0.0). This manifest no longer pins the previous public export; the public release exporter will re-cut the full manifest at the next public release.",
+  "release": {
+    "versionName": "2.0.0",
+    "versionCode": 2000000
+  },
+  "entries": [],
+  "dependencyWorktrees": []
+}

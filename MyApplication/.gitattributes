@@ -1,0 +1,3 @@
+*.sh text eol=lf
+# unified diff 的空白上下文行包含必要前缀，不能作为源码行尾空格清理。
+*.patch text eol=lf -whitespace

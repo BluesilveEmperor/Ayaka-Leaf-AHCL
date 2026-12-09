@@ -1,0 +1,137 @@
+{
+  "components": [
+    {
+      "authority": {
+        "normalization": "lf",
+        "path": "entry/oh-package-lock.json5",
+        "sha256": "6fa11cd2844f2fd86e518ad7b9f97a9afe4c1220381aea56339ce20997fe0dbf"
+      },
+      "id": "metadata:entry/oh-package-lock.json5",
+      "kind": "ohpm-lock",
+      "lockfileVersion": 3,
+      "packages": [
+        {
+          "key": "commons@../commons",
+          "name": "commons",
+          "resolved": "../commons",
+          "version": "1.0.0"
+        },
+        {
+          "key": "feature_ayakaleaf@../feature_ayakaleaf",
+          "name": "feature_ayakaleaf",
+          "resolved": "../feature_ayakaleaf",
+          "version": "1.0.0"
+        },
+        {
+          "key": "feature_system@../feature_system",
+          "name": "feature_system",
+          "resolved": "../feature_system",
+          "version": "1.0.0"
+        },
+        {
+          "key": "update@../update",
+          "name": "update",
+          "resolved": "../update",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    {
+      "authority": {
+        "normalization": "lf",
+        "path": "feature_ayakaleaf/oh-package-lock.json5",
+        "sha256": "b60a2eb12ff0cf36a4e87bfda6686e7972696f4b393dee1daa68b14c15027145"
+      },
+      "id": "metadata:feature_ayakaleaf/oh-package-lock.json5",
+      "kind": "ohpm-lock",
+      "lockfileVersion": 3,
+      "packages": [
+        {
+          "key": "commons@../commons",
+          "name": "commons",
+          "resolved": "../commons",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    {
+      "authority": {
+        "normalization": "lf",
+        "path": "feature_system/oh-package-lock.json5",
+        "sha256": "b60a2eb12ff0cf36a4e87bfda6686e7972696f4b393dee1daa68b14c15027145"
+      },
+      "id": "metadata:feature_system/oh-package-lock.json5",
+      "kind": "ohpm-lock",
+      "lockfileVersion": 3,
+      "packages": [
+        {
+          "key": "commons@../commons",
+          "name": "commons",
+          "resolved": "../commons",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    {
+      "authority": {
+        "normalization": "lf",
+        "path": "oh-package-lock.json5",
+        "sha256": "6a4eb402fbc7c2a5b63e6a73b5ea6cdc5e1c1d60eaa022ffb6778020ee81f5a5"
+      },
+      "id": "metadata:oh-package-lock.json5",
+      "kind": "ohpm-lock",
+      "lockfileVersion": 3,
+      "packages": [
+        {
+          "integrity": "sha512-K6lDPYc6VkKe6ZBNQa9aoG+ZZMiwqfcR/7yAVFSUGIuOAhPvCJAo9+t1fZnpe0dBRBPxj2bxPPbKh69VuyAtDg==",
+          "key": "@ohos/hamock@1.0.0",
+          "name": "@ohos/hamock",
+          "resolved": "https://ohpm.openharmony.cn/ohpm/@ohos/hamock/-/hamock-1.0.0.har",
+          "version": "1.0.0"
+        },
+        {
+          "integrity": "sha512-3dCqc+BAR5LqEGG2Vtzi8O3r7ci/3fYU+FWjwvUobbfko7DUnXGOccaror0yYuUhJfXzFK0aZNMGSnXaTwEnbw==",
+          "key": "@ohos/hypium@1.0.24",
+          "name": "@ohos/hypium",
+          "resolved": "https://ohpm.openharmony.cn/ohpm/@ohos/hypium/-/hypium-1.0.24.har",
+          "version": "1.0.24"
+        }
+      ]
+    },
+    {
+      "authority": {
+        "normalization": "lf",
+        "path": "update/oh-package-lock.json5",
+        "sha256": "b60a2eb12ff0cf36a4e87bfda6686e7972696f4b393dee1daa68b14c15027145"
+      },
+      "id": "metadata:update/oh-package-lock.json5",
+      "kind": "ohpm-lock",
+      "lockfileVersion": 3,
+      "packages": [
+        {
+          "key": "commons@../commons",
+          "name": "commons",
+          "resolved": "../commons",
+          "version": "1.0.0"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    {
+      "code": "missing-build-inputs",
+      "component": "jdk",
+      "message": "此输入未附新 JDK 构建锁；不能据旧 tag 推断完整源码。"
+    }
+  ],
+  "qualification": {
+    "allThirdPartySourceRebuild": "not-performed",
+    "applicationBuild": "not-performed",
+    "officialBinaryReproduction": "not-performed",
+    "publicDownloadAvailability": "not-checked",
+    "sourcePins": "reported-when-declared"
+  },
+  "schemaVersion": 1,
+  "scope": "declared-public-dependency-inputs",
+  "sourceCommit": "40dc6b9afe189d54036821857df8fd3d307e8c09"
+}

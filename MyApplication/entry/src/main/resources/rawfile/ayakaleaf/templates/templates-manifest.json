@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "description": "AHCL 中文模板库清单（US-E，T086）。zip 与本清单随 HAP rawfile 分发；TemplateLibrary 启动时逐 zip 校验 SHA256，失败置灰模板入口。",
+  "templates": [
+    {
+      "id": "thesis",
+      "title": "本科毕设",
+      "description": "面向本科毕业设计（论文）撰写：封面、摘要、目录、分章正文、GB/T 7714 参考文献与致谢一应俱全，章节文件独立存放便于多人协作。",
+      "category": "thesis",
+      "version": "1.0.0",
+      "engine": "xelatex",
+      "entry": "main.tex",
+      "zipPath": "thesis.zip",
+      "sizeBytes": 11105,
+      "sha256": "db8111eec4ac4c68a302fee9213d3a91e51b0dbeec7b65e580e43bbb42baa69b"
+    },
+    {
+      "id": "journal",
+      "title": "国内期刊投稿",
+      "description": "国内科技期刊通用双栏版式：通栏标题作者摘要、关键词与中图分类号齐备，正文五号双栏，参考文献按 GB/T 7714 著录，投稿前按目标期刊简则微调即可。",
+      "category": "journal",
+      "version": "1.0.0",
+      "engine": "xelatex",
+      "entry": "main.tex",
+      "zipPath": "journal.zip",
+      "sizeBytes": 6541,
+      "sha256": "e34c5608148b7d54e372ce91cc312c16c53cb3f0e10a98841e32455254638fa2"
+    },
+    {
+      "id": "exam",
+      "title": "中学试卷",
+      "description": "适用于中学各学科单元测验、期中期末试卷排版，内置选择、填空、解答三种题型版式，带左侧密封线与阅卷评分表，替换题目即可使用。",
+      "category": "exam",
+      "version": "1.1.0",
+      "engine": "xelatex",
+      "entry": "main.tex",
+      "zipPath": "exam.zip",
+      "sizeBytes": 6421,
+      "sha256": "f4ebaebd3dcab2d6245a7567d82a1cb1f9f3abad1f9d96f011c0e086cc8bf81a"
+    },
+    {
+      "id": "contest",
+      "title": "竞赛报告",
+      "description": "数学建模等学科竞赛报告模板：独立摘要页、问题重述、模型假设、符号说明、模型建立与求解、模型评价与附录代码，符合通行评审版式。",
+      "category": "contest",
+      "version": "1.0.0",
+      "engine": "xelatex",
+      "entry": "main.tex",
+      "zipPath": "contest.zip",
+      "sizeBytes": 7183,
+      "sha256": "35fb18fca35ede99194e1c6df03fe8d368eb5d0f9345724d3b64f11cf98c9cb3"
+    },
+    {
+      "id": "answersheet",
+      "title": "高中答题卡",
+      "description": "与「中学试卷」配套的答题卡：准考证号涂点区、客观题填涂区与主观题作答框齐备，左侧带密封线与条形码粘贴处，改题号数量即可用于任意学科。",
+      "category": "exam",
+      "version": "1.0.0",
+      "engine": "xelatex",
+      "entry": "main.tex",
+      "zipPath": "answersheet.zip",
+      "sizeBytes": 5679,
+      "sha256": "82e9fb7f9c6ae4be4f83185b06bca2c13915ce542b7ff218cd966473807c068b"
+    }
+  ]
+}

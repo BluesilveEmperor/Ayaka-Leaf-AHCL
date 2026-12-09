@@ -1,0 +1,14 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/MessageCenterPage",
+    "pages/SponsorPage",
+    "pages/FeedbackPage",
+    "pages/AboutPage",
+    "pages/ChangelogPage",
+    "pages/LocalPolicyPage",
+    "pages/DocWebPage",
+    "pages/SoftwareUpdatePage",
+    "pages/DevToolsPage"
+  ]
+}

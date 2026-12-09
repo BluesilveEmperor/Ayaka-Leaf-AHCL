@@ -1,0 +1,15 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "commons": "file:../commons",
+    "update": "file:../update",
+    "feature_system": "file:../feature_system",
+    "feature_ayakaleaf": "file:../feature_ayakaleaf"
+  }
+}
+

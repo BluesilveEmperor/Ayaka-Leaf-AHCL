@@ -1,0 +1,11 @@
+{
+  "name": "feature_ayakaleaf",
+  "version": "1.0.0",
+  "description": "AMCL Ayakaleaf 本地托管域（ayakaleaf）：在鸿蒙电脑融合开发引擎（openEuler）内承载 ayakaleaf-pro 服务栈。含共享文件夹通道、端点发现、Host Agent 客户端、设置与状态机、账号联动、Pro 功能开关。依赖 commons + feature_core；VM 侧组件经 rawfile 引导件分发，不依赖既有 MC 模块。",
+  "main": "Index.ets",
+  "author": "BluesilveEmperor",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "commons": "file:../commons"
+  }
+}

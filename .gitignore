@@ -1,0 +1,32 @@
+# OS / IDE artifacts
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Editor backups
+*~
+*.swp
+*.swo
+
+# 本地日志，源码快照的构建输出由 MyApplication/.gitignore 约束
+*.log
+
+# Local env (just in case)
+.env
+.env.local
+
+# 工具链在工程上一层创建的可再生构建目录
+/.tmp-*/
+
+# Ayakaleaf 本地托管（spec/ayakaleaf-hosting）：服务栈分发包是 GB 级二进制，
+# 一律不进版本库——按版本经网盘分发，或由 build-stack.sh 在本地重建。
+# 注意不要把 tools/ayakaleaf-stack/ 整个目录忽略掉，那里放的是构建脚本源码。
+*.7z
+*.7z.[0-9][0-9][0-9]
+ayakaleaf-stack*.7z*
+/tools/ayakaleaf-stack/out/
+/tools/ayakaleaf-stack/dist/
+# 运行时产物/导出目录（共享文件夹镜像、备份归档、离线 stack 投放）
+ayakaleaf-share/
+/backups/
