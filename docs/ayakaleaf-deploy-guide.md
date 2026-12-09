@@ -149,7 +149,7 @@ Ayakaleaf 的版本关系是**三线独立、两两互校**：应用版本（`up
 应用会在公共下载目录预创建共享文件夹，运行时路径为（应用内引导会直接展示）：
 
 ```
-<公共Download>/com.amcl.launcher/ayakaleaf-share/
+<公共Download>/com.overleaf.ahcl.huawei.com/ayakaleaf-share/
 ├── bootstrap/     # 应用写入的引导件：install.sh、agent.js、token、清单地址等
 ├── incoming/      # stack 包投放区（应用下载或用户手动放置）
 └── backups/       # 备份导出区
@@ -158,9 +158,9 @@ Ayakaleaf 的版本关系是**三线独立、两两互校**：应用版本（`up
 在**引擎设置**中把共享文件夹指向它。两种共享层级均可（安装脚本按 `bootstrap/` 的实际位置自适应，选错一级不会导致整套部署失败）：
 
 - 直接共享 `ayakaleaf-share` 本身 → 引擎内挂载为 `/mnt/linux_share`；
-- 共享其父目录 `com.amcl.launcher` → 引擎内挂载为 `/mnt/linux_share/ayakaleaf-share`。
+- 共享其父目录 `com.overleaf.ahcl.huawei.com` → 引擎内挂载为 `/mnt/linux_share/ayakaleaf-share`。
 
-> 外层目录名是应用包名 `com.amcl.launcher`（机器契约：系统按 `Download/<包名>` 识别已安装应用），不要手工改名。
+> 外层目录名是应用包名 `com.overleaf.ahcl.huawei.com`（机器契约：系统按 `Download/<包名>` 识别已安装应用），不要手工改名。
 
 ### 3.3 一条命令部署
 

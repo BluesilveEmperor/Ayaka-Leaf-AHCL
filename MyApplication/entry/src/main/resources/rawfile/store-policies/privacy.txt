@@ -28,7 +28,7 @@ Overleaf 兼容（Ayakaleaf）LaTeX 服务。本应用全部代码与文档遵�
 一、本政策适用范围
 
 本政策仅适用于您在 HarmonyOS 设备上安装并使用的 AHCL 应用本身（包名
-com.amcl.launcher）。
+com.overleaf.ahcl.huawei.com）。
 
 本政策不适用于以下场景，相关数据处理由各自服务的隐私政策约束：
 

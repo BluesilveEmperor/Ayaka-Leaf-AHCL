@@ -640,7 +640,7 @@ export class AyakaleafService {
     return `sudo bash ${AYAKALEAF_VM_SHARE_MOUNT}/bootstrap/install.sh`;
   }
 
-  /** 备选安装命令（共享的是 com.amcl.launcher 父目录时）。 */
+  /** 备选安装命令（共享的是 com.overleaf.ahcl.huawei.com 父目录时）。 */
   alternateCommand(): string {
     return `sudo bash ${AYAKALEAF_VM_SHARE_MOUNT}/${AYAKALEAF_SHARE_DIR_NAME}/bootstrap/install.sh`;
   }

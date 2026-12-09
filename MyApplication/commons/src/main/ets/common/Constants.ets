@@ -137,9 +137,9 @@ export const FONT_SIZE_MICRO = 10
 // 只有两条通道：共享文件夹（文件）+ NAT 网络（HTTP）。
 
 // —— 共享文件夹：AMCL 侧——
-// 外部公共目录里的应用文件夹名是**包名**（bundleName com.amcl.launcher，机器契约）。
+// 外部公共目录里的应用文件夹名是**包名**（bundleName com.overleaf.ahcl.huawei.com，机器契约）。
 // 早期自定义名 'AMCL' 已被一次性迁移掉，不可回退使用。
-export const AYAKALEAF_EXTERNAL_APP_FOLDER = 'com.amcl.launcher'
+export const AYAKALEAF_EXTERNAL_APP_FOLDER = 'com.overleaf.ahcl.huawei.com'
 /** 共享文件夹目录名（位于外部应用目录下）。用户需在引擎里把它设为共享。 */
 export const AYAKALEAF_SHARE_DIR_NAME = 'ayakaleaf-share'
 /** 引导件落地目录：AMCL 写入 install.sh/agent.js 等，用户在引擎内执行。 */

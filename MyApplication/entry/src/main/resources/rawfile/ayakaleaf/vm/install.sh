@@ -39,7 +39,7 @@ INSTALL_TIMEOUT=1800
 
 # 共享根自适应。
 # 融合引擎把「用户选定并共享的那个目录」固定挂到 /mnt/linux_share，但用户可能
-# 共享 ayakaleaf-share 本身，也可能共享它的父目录 com.amcl.launcher——
+# 共享 ayakaleaf-share 本身，也可能共享它的父目录 com.overleaf.ahcl.huawei.com——
 # 两种布局在 VM 内看到的路径不同。这里按 bootstrap/ 的实际位置判定，
 # 避免用户选错一级就整套部署失败（这是最容易踩且最难自查的坑）。
 if [ -z "${SHARE}" ]; then

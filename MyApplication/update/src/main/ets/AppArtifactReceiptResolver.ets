@@ -37,7 +37,7 @@ export class AppArtifactReceiptResolver {
       throw new Error('官方原件地址不匹配');
     }
     const audit = receipt.audit;
-    if (!audit || audit.bundleName !== 'com.amcl.launcher' || audit.product !== wanted ||
+    if (!audit || audit.bundleName !== 'com.overleaf.ahcl.huawei.com' || audit.product !== wanted ||
       audit.versionName !== receipt.versionName || audit.versionCode !== receipt.versionCode ||
       typeof audit.sourceRevision !== 'string' || !new RegExp('^[0-9a-f]{40}$').test(audit.sourceRevision) || !Number.isInteger(audit.minApi) || audit.minApi < 1 ||
       audit.abi !== 'arm64-v8a' || !Array.isArray(audit.deviceTypes) || audit.deviceTypes.length === 0 ||

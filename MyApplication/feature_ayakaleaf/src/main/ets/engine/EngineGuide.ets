@@ -91,7 +91,7 @@ export class EngineGuide {
    *
    * 两种合法布局（install.sh 已自适应）：
    *   - 用户共享 ayakaleaf-share 本身 → /mnt/linux_share/bootstrap
-   *   - 用户共享父目录 com.amcl.launcher → /mnt/linux_share/ayakaleaf-share/bootstrap
+   *   - 用户共享父目录 com.overleaf.ahcl.huawei.com → /mnt/linux_share/ayakaleaf-share/bootstrap
    * 推荐前者（路径短、命令简单），所以主命令按前者给，后者作备注。
    */
   shareMountPath(): string {
@@ -166,7 +166,7 @@ export class EngineGuide {
 
   private shareDetail(): string {
     const hostPath: string = this.hostSharePath();
-    const target: string = hostPath.length > 0 ? hostPath : '公共下载目录下的 com.amcl.launcher/ayakaleaf-share';
+    const target: string = hostPath.length > 0 ? hostPath : '公共下载目录下的 com.overleaf.ahcl.huawei.com/ayakaleaf-share';
     if (this.probe_ !== null && this.probe_.ok) {
       return `共享文件夹已就绪：${hostPath}。引擎内可直接访问 ${AYAKALEAF_VM_SHARE_MOUNT}。`;
     }
@@ -180,7 +180,7 @@ export class EngineGuide {
     if (!this.bootstrapWritten_) return '先完成第 2 步，命令才会有效。';
     if (this.endpointPhase_ === EndpointPhase.ONLINE) return '已完成。';
     return `在引擎的 Linux 终端里执行：\n${this.installCommand()}`
-      + `\n\n若你在引擎里共享的是 com.amcl.launcher 父目录，改用：\n${this.alternateCommand()}`
+      + `\n\n若你在引擎里共享的是 com.overleaf.ahcl.huawei.com 父目录，改用：\n${this.alternateCommand()}`
       + `\n\n离线安装（stack 包已放进 incoming/）加 --offline。`
       + `\n\n如果已经执行过但本页仍停在此步：在终端执行 ayakaleaf status 查看进度，或看 /opt/ayakaleaf/logs/agent.log。`;
   }

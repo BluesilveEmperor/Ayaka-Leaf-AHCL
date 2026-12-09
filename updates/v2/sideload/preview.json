@@ -44,7 +44,7 @@
         "legacyUniversal": false,
         "githubAssetId": 770582032,
         "audit": {
-          "bundleName": "com.amcl.launcher",
+          "bundleName": "com.overleaf.ahcl.huawei.com",
           "versionCode": 1000911,
           "versionName": "1.0.8-pre2",
           "product": "sideload",

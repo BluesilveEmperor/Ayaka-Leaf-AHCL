@@ -1,7 +1,7 @@
 /**
  * StorageProbe.ets — 沙箱外存储可行性探针（Phase 0 决策门）
  *
- * 目的：在真机上判定"把应用数据放到公共 Download/com.amcl.launcher 并让 native 代码直接读写"
+ * 目的：在真机上判定"把应用数据放到公共 Download/com.overleaf.ahcl.huawei.com 并让 native 代码直接读写"
  * 是否可行。鸿蒙 NEXT 的铁律是 native 代码只能 POSIX open() 沙箱路径,公共目录需授权 +
  * 沙箱映射路径,且 READ_WRITE_DOWNLOAD_DIRECTORY 官方注明"仅 2in1/PC 稳定支持"。所以只能实测。
  *
@@ -76,7 +76,7 @@ export async function runStorageProbe(context: common.UIAbilityContext): Promise
   }
 
   // 用包名文件夹（避免在 Download 留下游离的应用目录）
-  let amclDir = downloadDir + '/com.amcl.launcher';
+  let amclDir = downloadDir + '/com.overleaf.ahcl.huawei.com';
   let probeDir = amclDir + '/.probe';
 
   // 3a. ArkTS fileIo 写测试

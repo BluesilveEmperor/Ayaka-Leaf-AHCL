@@ -8,7 +8,7 @@
  *   3. 大文件双向搬运：离线 stack 投放（incoming/）与备份导出（backups/）。
  *
  * 路径约定（唯一来源是 commons/Constants.ets 的 AYAKALEAF_* 常量）：
- *   <Download>/com.amcl.launcher/ayakaleaf-share/{bootstrap,incoming,backups}
+ *   <Download>/com.overleaf.ahcl.huawei.com/ayakaleaf-share/{bootstrap,incoming,backups}
  * 外层用**包名**而不是 "AMCL"：这是 GameStorage 的既有约定（文件管理器会把
  * `Download/<包名>` 识别为已安装应用并显示 AMCL 图标），改回旧名会让两个模块
  * 指向不同目录，共享文件夹直接失效。

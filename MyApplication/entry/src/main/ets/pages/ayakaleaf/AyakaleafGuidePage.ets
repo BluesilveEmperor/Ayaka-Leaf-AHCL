@@ -298,7 +298,7 @@ export struct AyakaleafGuidePage {
   @Builder
   private AltHints_() {
     if (this.bootstrapWritten) {
-      Text(`引擎里共享的是 com.amcl.launcher 父目录时，改用：\n${this.guide_().alternateCommand()}`)
+      Text(`引擎里共享的是 com.overleaf.ahcl.huawei.com 父目录时，改用：\n${this.guide_().alternateCommand()}`)
         .fontSize(11)
         .lineHeight(17)
         .fontColor(COLOR_TEXT_SECONDARY)
