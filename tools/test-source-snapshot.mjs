@@ -201,8 +201,11 @@ record('source candidate checks do not require an unpublished feed, while final 
   write(candidate,'LICENSE','fixture license');write(candidate,'MyApplication/LICENSE','fixture license');
   write(candidate,'MyApplication/third-party-notices/manifest.json',JSON.stringify({files:[]}));
   write(candidate,'update.json',JSON.stringify(old));write(candidate,'changelog.json',JSON.stringify({latest:old,releases:[old]}));
+  write(candidate,'ahcl/update.json',JSON.stringify(old));write(candidate,'ahcl/changelog.json',JSON.stringify({latest:old,releases:[old]}));
   const proof=checkPublicRelease(candidate,{sourceOnly:true});assert.equal(proof.mode,'source-candidate');assert.equal(proof.hapBuildVerified,false);
   assert.throws(()=>checkPublicRelease(candidate),/source version/);
+  write(candidate,'ahcl/update.json',JSON.stringify(current));write(candidate,'ahcl/changelog.json',JSON.stringify({latest:current,releases:[current]}));
+  assert.equal(checkPublicRelease(candidate).mode,'published-release');
   write(candidate,'MyApplication/entry/src/main/resources/rawfile/changelog.json',JSON.stringify({latest:old,releases:[old]}));
   assert.throws(()=>checkPublicRelease(candidate,{sourceOnly:true}),/bundled changelog/);
 });
