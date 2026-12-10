@@ -25,7 +25,10 @@ export function checkPublicRelease(root,{sourceOnly=false}={}) {
   if(!sourceOnly) {
     const update=json('update.json');
     assert.equal(update.url,`https://github.com/LZZLHY/amcl/releases/tag/${update.tag}`);
-    validatePublishedSourceVersion(app,bundled,json('changelog.json'),validateUpdateFeeds(root));
+    // 冻结的 1.x 旧线只核结构完整；2.0 起源版本对照独立 ahcl/ 版本线。
+    validateUpdateFeeds(root);
+    assert(fs.existsSync(path.join(root,'ahcl')),'ahcl: independent version line directory missing');
+    validatePublishedSourceVersion(app,bundled,json('ahcl/changelog.json'),validateUpdateFeeds(path.join(root,'ahcl')));
     assert(Buffer.byteLength(read('update.json'))<8192,'older clients need a bounded update manifest');
   }
   for(const dependency of snapshot.dependencyWorktrees) {
